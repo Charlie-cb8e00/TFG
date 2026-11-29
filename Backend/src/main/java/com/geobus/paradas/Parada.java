@@ -42,7 +42,6 @@ public class Parada {
         this.nombre = nombre;
         this.latitud = latitud;
         this.longitud = longitud;
-        this.lineaId = lineaId;
     }
 
     public Long getId() {

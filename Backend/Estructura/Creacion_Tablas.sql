@@ -90,3 +90,10 @@ CREATE TABLE aviso (
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
     FOREIGN KEY (parada_id) REFERENCES parada(id)
 );
+
+CREATE TABLE push_subscription (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL
+);

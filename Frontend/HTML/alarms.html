@@ -13,6 +13,12 @@
       <span class="topbar__brand fw-bold">Geobus</span>
       <span class="topbar__actions d-flex align-items-center gap-2">
         <span class="topbar__icon" aria-hidden="true">🔔</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" id="btnActivarNotificaciones">
+          Activar avisos
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnProbarNotificacion">
+          Probar
+        </button>
         <a class="topbar__auth text-decoration-none" href="auth.html">Iniciar sesión</a>
       </span>
     </header>
@@ -65,7 +71,7 @@
           <div class="modal-body">
             <div class="mb-3">
               <label for="inputTiempoAlarma" class="form-label">Tiempo</label>
-              <input type="text" class="form-control" id="inputTiempoAlarma" placeholder="Ej: 04:50" required>
+              <input type="time" class="form-control" id="inputTiempoAlarma" required>
             </div>
             <div class="mb-3">
               <label for="inputNombreAlarma" class="form-label">Nombre de la alarma</label>
@@ -103,6 +109,15 @@
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.GEOBUS_PUSH_CONFIG = {
+      apiBaseUrl: 'http://localhost:8080',
+      publicKeyEndpoint: '/api/push/public-key',
+      subscriptionEndpoint: '/api/push/subscriptions',
+      testEndpoint: '/api/push/test'
+    };
+  </script>
+  <script src="../JavaScript/push.js"></script>
   <script src="../JavaScript/script.js"></script>
 </body>
 </html>

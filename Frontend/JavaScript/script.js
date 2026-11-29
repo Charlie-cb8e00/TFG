@@ -14,10 +14,83 @@ function activarAlarmas() {
   const formularioAlarma = document.getElementById('formAlarma');
   if (!contenidoAlarmas || !modalEditarElement || !formularioAlarma) return;
 
+  const STORAGE_KEY = 'geobus_alarmas';
   const modalEditar = bootstrap.Modal.getOrCreateInstance(modalEditarElement);
   const modalEliminarElement = document.getElementById('modalEliminar');
   const modalEliminar = bootstrap.Modal.getOrCreateInstance(modalEliminarElement);
   let alarmaActual = null;
+
+  function leerAlarmas() {
+    try {
+      const almacenadas = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(almacenadas) ? almacenadas : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function crearAlarmaElemento(alarma) {
+    const elemento = document.createElement('div');
+    elemento.className = 'alarm';
+
+    const tiempo = document.createElement('span');
+    tiempo.className = 'alarm__time';
+    tiempo.textContent = alarma.time;
+
+    const info = document.createElement('span');
+    info.className = 'alarm__info';
+
+    const nombre = document.createElement('strong');
+    nombre.className = 'alarm__name';
+    nombre.textContent = alarma.name;
+
+    const parada = document.createElement('strong');
+    parada.className = 'alarm__stop';
+    parada.textContent = alarma.stop;
+
+    const acciones = document.createElement('span');
+    acciones.className = 'alarm__actions';
+    const botonEditar = document.createElement('button');
+    botonEditar.type = 'button';
+    botonEditar.className = 'btn-alarm btn-edit';
+    botonEditar.textContent = 'Editar';
+
+    const botonEliminar = document.createElement('button');
+    botonEliminar.type = 'button';
+    botonEliminar.className = 'btn-alarm btn-delete';
+    botonEliminar.textContent = 'Eliminar';
+
+    acciones.append(botonEditar, botonEliminar);
+    info.append(nombre, parada, acciones);
+    elemento.append(tiempo, info);
+    return elemento;
+  }
+
+  function notificarCambios() {
+    const alarmas = Array.from(contenidoAlarmas.querySelectorAll('.alarm')).map(function (elemento) {
+      return {
+        time: elemento.querySelector('.alarm__time').textContent,
+        name: elemento.querySelector('.alarm__name').textContent,
+        stop: elemento.querySelector('.alarm__stop').textContent
+      };
+    });
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(alarmas));
+    window.dispatchEvent(new CustomEvent('geobus:alarmas-actualizadas', { detail: alarmas }));
+  }
+
+  const alarmasGuardadas = leerAlarmas();
+  if (alarmasGuardadas) {
+    contenidoAlarmas.replaceChildren();
+    alarmasGuardadas.forEach(function (alarma) {
+      contenidoAlarmas.append(crearAlarmaElemento(alarma));
+    });
+  } else {
+    const alarmaInicial = document.querySelector('.alarm');
+    if (alarmaInicial) {
+      notificarCambios();
+    }
+  }
 
   document.getElementById('btnNuevaAlarma').addEventListener('click', function () {
     alarmaActual = null;
@@ -55,49 +128,21 @@ function activarAlarmas() {
       alarmaActual.querySelector('.alarm__name').textContent = nuevoNombre;
       alarmaActual.querySelector('.alarm__stop').textContent = nuevaParada;
     } else {
-      const alarma = document.createElement('div');
-      alarma.className = 'alarm';
-
-      const tiempo = document.createElement('span');
-      tiempo.className = 'alarm__time';
-      tiempo.textContent = nuevoTiempo;
-
-      const info = document.createElement('span');
-      info.className = 'alarm__info';
-
-      const nombre = document.createElement('strong');
-      nombre.className = 'alarm__name';
-      nombre.textContent = nuevoNombre;
-
-      const parada = document.createElement('strong');
-      parada.className = 'alarm__stop';
-      parada.textContent = nuevaParada;
-
-      const acciones = document.createElement('span');
-      acciones.className = 'alarm__actions';
-      const botonEditar = document.createElement('button');
-      botonEditar.type = 'button';
-      botonEditar.className = 'btn-alarm btn-edit';
-      botonEditar.textContent = 'Editar';
-
-      const botonEliminar = document.createElement('button');
-      botonEliminar.type = 'button';
-      botonEliminar.className = 'btn-alarm btn-delete';
-      botonEliminar.textContent = 'Eliminar';
-
-      acciones.append(botonEditar, botonEliminar);
-
-      info.append(nombre, parada, acciones);
-      alarma.append(tiempo, info);
-      contenidoAlarmas.append(alarma);
+      contenidoAlarmas.append(crearAlarmaElemento({
+        time: nuevoTiempo,
+        name: nuevoNombre,
+        stop: nuevaParada
+      }));
     }
 
+    notificarCambios();
     modalEditar.hide();
   });
 
   document.getElementById('btnConfirmarEliminar').addEventListener('click', function () {
     if (alarmaActual) {
       alarmaActual.remove();
+      notificarCambios();
     }
     modalEliminar.hide();
   });
