@@ -1,5 +1,5 @@
 
-package com.geobus.linea;
+package com.geobus.lineas;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
