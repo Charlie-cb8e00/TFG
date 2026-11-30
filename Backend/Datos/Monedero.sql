@@ -2,10 +2,24 @@ INSERT INTO monedero (nombre, tipo_tarjeta, saldo, usuario_id)
 VALUES
     ('Tarjeta bancaria', 'bancaria', 12.50, 4),
     ('Tarjeta de crédito', 'credito', 8.75, 4),
-
     ('Tarjeta estudiante', 'estudiante', 15.00, 5),
     ('Tarjeta transporte', 'transporte', 20.00, 5),
-
     ('Tarjeta bancaria', 'bancaria', 30.00, 6),
     ('Tarjeta transporte', 'transporte', 10.50, 7),
-    ('Tarjeta estudiante', 'estudiante', 5.75, 8);
+    ('Tarjeta estudiante', 'estudiante', 5.75, 8),
+
+    ('Tarjeta bancaria', 'bancaria', 18.00, 4),
+    ('Tarjeta de crédito', 'credito', 25.50, 4),
+    ('Tarjeta estudiante', 'estudiante', 10.00, 5),
+    ('Tarjeta transporte', 'transporte', 7.25, 5),
+    ('Tarjeta bancaria', 'bancaria', 42.00, 6),
+    ('Tarjeta de crédito', 'credito', 16.80, 6),
+    ('Tarjeta transporte', 'transporte', 12.00, 7),
+    ('Tarjeta bancaria', 'bancaria', 9.99, 7),
+    ('Tarjeta estudiante', 'estudiante', 6.50, 8),
+    ('Tarjeta transporte', 'transporte', 14.25, 8),
+    ('Tarjeta bancaria', 'bancaria', 18.00, 4),
+    ('Tarjeta bancaria', 'bancaria', 42.00, 5),
+    ('Tarjeta bancaria', 'bancaria', 9.99, 6),
+    ('Tarjeta bancaria', 'bancaria', 25.50, 7),
+    ('Tarjeta bancaria', 'bancaria', 31.75, 8);
