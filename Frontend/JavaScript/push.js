@@ -4,6 +4,40 @@
   const config = window.GEOBUS_PUSH_CONFIG || {};
   let temporizadores = [];
   let registroServiceWorker = null;
+  let errorRegistroServiceWorker = null;
+
+  function obtenerUrlApi(endpoint) {
+    if (!config.apiBaseUrl) {
+      throw new Error('Falta configurar la URL del backend en GEOBUS_PUSH_CONFIG.');
+    }
+    return config.apiBaseUrl.replace(/\/+$/, '') + endpoint;
+  }
+
+  async function solicitarApi(endpoint, opciones) {
+    const url = obtenerUrlApi(endpoint);
+    let respuesta;
+
+    try {
+      respuesta = await fetch(url, opciones);
+    } catch (error) {
+      throw new Error(
+        'No se pudo conectar con el backend en ' + url +
+        '. Comprueba que Spring Boot está arrancado en el puerto 8080, ' +
+        'que la URL es accesible desde este dispositivo y que el backend permite CORS ' +
+        'desde el origen de la web. Si usas otro dispositivo, localhost debe ser la IP del ordenador servidor.'
+      );
+    }
+
+    if (!respuesta.ok) {
+      const detalle = await respuesta.text();
+      throw new Error(
+        'El backend respondió con HTTP ' + respuesta.status +
+        (detalle ? ': ' + detalle : '.')
+      );
+    }
+
+    return respuesta;
+  }
 
   function convertirClaveVapid(claveBase64) {
     const padding = '='.repeat((4 - (claveBase64.length % 4)) % 4);
@@ -39,9 +73,11 @@
   }
 
   async function enviarSuscripcion(suscripcion) {
-    if (!config.subscriptionEndpoint) return;
+    if (!config.subscriptionEndpoint) {
+      throw new Error('Falta configurar el endpoint para guardar la suscripción push.');
+    }
 
-    await fetch(config.apiBaseUrl + config.subscriptionEndpoint, {
+    await solicitarApi(config.subscriptionEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(suscripcion)
@@ -50,22 +86,37 @@
 
   async function obtenerClavePublica() {
     if (config.vapidPublicKey) return config.vapidPublicKey;
-    if (!config.publicKeyEndpoint) return '';
-
-    const respuesta = await fetch(config.apiBaseUrl + config.publicKeyEndpoint);
-    if (!respuesta.ok) {
-      throw new Error('No se pudo obtener la clave pública VAPID.');
+    if (!config.publicKeyEndpoint) {
+      throw new Error('Falta configurar el endpoint para obtener la clave pública VAPID.');
     }
-    const datos = await respuesta.json();
+
+    const respuesta = await solicitarApi(config.publicKeyEndpoint);
+    let datos;
+    try {
+      datos = await respuesta.json();
+    } catch (error) {
+      throw new Error('El backend no devolvió una respuesta JSON válida para la clave VAPID.');
+    }
     return datos.publicKey || '';
   }
 
   async function activarNotificaciones() {
     try {
+      if (!window.isSecureContext) {
+        throw new Error('Las notificaciones requieren HTTPS o abrir la web desde localhost; no uses file://.');
+      }
+
       const permiso = await Notification.requestPermission();
       if (permiso !== 'granted') {
         actualizarBoton();
         return;
+      }
+
+      if (errorRegistroServiceWorker) {
+        throw new Error('No se pudo registrar el service worker: ' + errorRegistroServiceWorker.message);
+      }
+      if (!registroServiceWorker) {
+        throw new Error('No hay un service worker registrado. Sirve la web desde localhost o HTTPS.');
       }
 
       registroServiceWorker = await navigator.serviceWorker.ready;
@@ -149,6 +200,7 @@
       try {
         registroServiceWorker = await navigator.serviceWorker.register('../service-worker.js');
       } catch (error) {
+        errorRegistroServiceWorker = error;
         console.error('No se pudo registrar el service worker:', error);
       }
     }
@@ -165,14 +217,14 @@
           window.alert('Activa primero las notificaciones.');
           return;
         }
-        if (!config.testEndpoint) return;
-
-        const respuesta = await fetch(config.apiBaseUrl + config.testEndpoint, {
-          method: 'POST'
-        });
-        if (!respuesta.ok) {
-          const datos = await respuesta.json().catch(function () { return {}; });
-          window.alert(datos.error || 'No se pudo enviar la notificación de prueba.');
+        try {
+          if (!config.testEndpoint) {
+            throw new Error('Falta configurar el endpoint para enviar una notificación de prueba.');
+          }
+          await solicitarApi(config.testEndpoint, { method: 'POST' });
+        } catch (error) {
+          console.error(error);
+          window.alert(error.message || 'No se pudo enviar la notificación de prueba.');
         }
       });
     }

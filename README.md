@@ -133,6 +133,24 @@ eliminación solicita confirmación en un segundo modal.
 Las alarmas creadas, editadas o eliminadas solo cambian la página actual; no se
 guardan en almacenamiento local ni en el backend.
 
+#### Notificaciones push
+
+Los botones «Activar avisos» y «Probar» usan `Frontend/JavaScript/push.js`.
+Para activarlas, sirve `Frontend` desde `localhost` o HTTPS, ejecuta el backend
+en `http://127.0.0.1:5500` y configura las claves VAPID. No abras la página con
+`file://`; en ese caso el navegador no puede registrar el service worker.
+Si el frontend se abre desde otro dispositivo, `localhost` debe sustituirse
+por la dirección accesible del ordenador donde se ejecuta el backend.
+
+La activación consulta `/api/push/public-key` y guarda la suscripción en
+`/api/push/subscriptions`; «Probar» llama a `/api/push/test`. Si aparece un
+error de conexión, comprueba que Spring Boot haya arrancado correctamente,
+que PostgreSQL esté accesible y que CORS permita el origen del frontend.
+
+El endpoint CTAN de servicios de parada devuelve horarios programados, no
+estimaciones en vivo ni retrasos. Por tanto, las notificaciones push actuales
+no pueden avisar de la llegada real de un autobús.
+
 ## JavaScript
 
 ### `Frontend/JavaScript/script.js`
