@@ -79,11 +79,17 @@ preferencia de usuario.
 El enlace «Iniciar sesión» de la parte superior derecha de las páginas abre esta
 pantalla. Sus dos formularios se alternan entre inicio de sesión y registro. El
 registro comprueba campos obligatorios, formato del correo, longitud mínima de
-la contraseña y coincidencia de las dos contraseñas.
+la contraseña y coincidencia de las dos contraseñas. Los formularios llaman a
+`POST /api/auth/register` y `POST /api/auth/login`; el backend guarda la
+contraseña con bcrypt y mantiene la sesión en una cookie HttpOnly. Al volver a
+esta página se comprueba la sesión con `GET /api/auth/me`, y el botón «Cerrar
+sesión» llama a `POST /api/auth/logout`.
+Las páginas comprueban `GET /api/auth/me` y ocultan el enlace «Iniciar sesión»
+mientras haya una sesión activa.
 
-Esta pantalla es solo una interfaz: no llama a la API, no crea cuentas y no
-guarda credenciales. Al enviar un formulario muestra un aviso para indicar que
-el backend de autenticación todavía no está conectado.
+Para que las cookies de sesión funcionen, sirve el frontend en `localhost` o
+`127.0.0.1` usando el puerto 5500 o 8000; abrir la página directamente como
+`file://` no permite esta conexión de forma fiable.
 
 ### Mapa: `Frontend/HTML/map.html`
 
@@ -360,7 +366,7 @@ limitaciones actuales más abajo.
 - Configura la URL del feed GTFS y deja `gtfs.import.enabled=false`.
 
 `Backend/pom.xml` define Java 25, Spring Boot, las dependencias web/JPA,
-validación, PostgreSQL, Commons CSV y las dependencias de prueba. `mvnw` y
+validación, PostgreSQL, bcrypt, Commons CSV y las dependencias de prueba. `mvnw` y
 `mvnw.cmd` son los wrappers de Maven para macOS/Linux y Windows. La configuración
 de depuración de VS Code está en `Backend/.vscode/launch.json`.
 
@@ -371,6 +377,8 @@ de depuración de VS Code está en `Backend/.vscode/launch.json`.
 Abre `Frontend/HTML/index.html` en un navegador o sirve la carpeta `Frontend`
 con un servidor estático. No hay paso de compilación. Para cargar Bootstrap,
 Leaflet y las teselas de OpenStreetMap se necesita conexión a Internet.
+Para usar la autenticación, inicia el servidor desde `Frontend` con
+`py -m http.server 5500` y abre `http://localhost:5500/HTML/index.html`.
 
 ### Backend
 

@@ -18,9 +18,10 @@
 
     <main class="content flex-grow-1 overflow-auto p-3" aria-label="Acceso a la cuenta">
       <section class="auth-panel" aria-label="Iniciar sesión o registrarse">
-        <p class="auth-notice" id="authNotice" role="status">
-          La autenticación todavía no está conectada al servidor. Estos formularios son solo una interfaz de demostración.
-        </p>
+        <p class="auth-notice" id="authNotice" role="status" hidden></p>
+        <button type="button" class="btn btn-outline-secondary w-100 mb-3" id="botonCerrarSesion" hidden>
+          Cerrar sesión
+        </button>
 
         <div class="auth-tabs" aria-label="Tipo de acceso">
           <button type="button" class="auth-tab" id="tabIniciarSesion" aria-pressed="true">
@@ -61,12 +62,12 @@
           <div class="mb-3">
             <label for="contrasenaRegistro" class="form-label">Contraseña</label>
             <input type="password" class="form-control" id="contrasenaRegistro" name="contrasena"
-                   autocomplete="new-password" minlength="8" required>
+                     autocomplete="new-password" minlength="8" maxlength="72" required>
           </div>
           <div class="mb-3">
             <label for="confirmarContrasena" class="form-label">Repetir contraseña</label>
             <input type="password" class="form-control" id="confirmarContrasena"
-                   autocomplete="new-password" minlength="8" required>
+                     autocomplete="new-password" minlength="8" maxlength="72" required>
           </div>
           <button type="submit" class="btn btn-primary w-100">Crear cuenta</button>
         </form>
