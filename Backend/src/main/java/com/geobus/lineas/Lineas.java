@@ -10,25 +10,25 @@ import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "linea")
-public class Linea {
+public class Lineas {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    private Long id;
+    private Integer id;
 
     @NotBlank
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    protected Linea() {
+    protected Lineas() {
     }
 
-    public Linea(String nombre) {
+    public Lineas(String nombre) {
         this.nombre = nombre;
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 

@@ -7,6 +7,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><!-- Bootstrap CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"> <!-- Leaflet CSS  -->
   <link rel="stylesheet" href="../CSS/styles.css">
+  <link href="https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css" rel="stylesheet"/>
 </head>
 <body>
   <div class="app d-flex flex-column vh-100">
@@ -22,6 +23,7 @@
 
     <main class="content flex-grow-1 d-flex flex-column p-2" aria-label="Mapa de Sevilla">
       <div id="map" class="map-frame w-100 rounded" aria-label="Mapa de Sevilla"></div>
+      <p>Prueba de mapa</p>
       <a class="btn btn-outline-primary btn-sm mt-2 align-self-start" href="https://www.openstreetmap.org/?mlat=37.3891&amp;mlon=-5.9845#map=14/37.3891/-5.9845" target="_blank" rel="noopener noreferrer">
         Abrir mapa completo
       </a>
@@ -47,73 +49,231 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="../JavaScript/bus-stops.js"></script>
+
   <script>
+    // Crear el mapa.
     const map = L.map('map');
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    // Añadir el mapa de fondo.
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      }
+    ).addTo(map);
 
-    const recorridoIda = paradasLinea242
-      .filter(parada => parada.sentido === 1)
-      .sort((a, b) => a.orden - b.orden);
-    const recorridoVuelta = paradasLinea242
-      .filter(parada => parada.sentido === 2)
-      .sort((a, b) => a.orden - b.orden);
+    // Códigos CTMAS ordenados según cada recorrido.
+    const codigosIda = [
+      2456, 3421, 3415, 3413, 2528, 3057, 3056, 3066, 3068,
+      3064, 3028, 3026, 2962, 2958, 3265, 3005, 3021
+    ];
 
-    const paradasAgrupadas = new Map();
-    paradasLinea242.forEach(function (parada) {
-      const paradasMismoId = paradasAgrupadas.get(parada.id) || [];
-      paradasMismoId.push(parada);
-      paradasAgrupadas.set(parada.id, paradasMismoId);
-    });
+    const codigosVuelta = [
+      3021, 2953, 2959, 2961, 2963, 3025, 3027, 3012, 3030,
+      3266, 3065, 2518, 3414, 3416, 2512, 2513, 2514, 2476,
+      3419, 2472, 2473, 2471, 2470, 2469, 2456
+    ];
 
-    const markers = Array.from(paradasAgrupadas.values(), function (paradas) {
-      const parada = paradas[0];
-      const sentidos = new Set(paradas.map(item => item.sentido));
-      const color = sentidos.size > 1 ? '#332766' : sentidos.has(1) ? '#1e3a8a' : '#f59e0b';
-      const popup = document.createElement('div');
-      const nombre = document.createElement('strong');
-      nombre.textContent = parada.nombre;
-      popup.append(nombre);
+    async function cargarMapa() {
+      try {
+        // Obtener las paradas del backend.
+        const respuesta = await fetch(
+          'http://localhost:8080/api/paradas/linea/4'
+        );
 
-      paradas.forEach(function (item) {
-        const detalle = document.createElement('div');
-        detalle.textContent = `Sentido ${item.sentido} · parada ${item.orden}`;
-        popup.append(detalle);
-      });
+        if (!respuesta.ok) {
+          throw new Error(
+            'Error al cargar las paradas: ' + respuesta.status
+          );
+        }
 
-      return L.circleMarker([parada.lat, parada.lng], {
-        radius: 5,
-        color: '#fff',
-        weight: 1.5,
-        fillColor: color,
-        fillOpacity: 1
-      }).bindPopup(popup);
-    });
-    const markerGroup = L.featureGroup(markers).addTo(map);
+        const paradas = await respuesta.json();
 
-    const routeGroup = L.featureGroup([
-      L.polyline(recorridoIda.map(parada => [parada.lat, parada.lng]), {
-        color: '#1e3a8a',
-        weight: 5,
-        opacity: 0.9
-      })
-        .bindPopup('Ida: Dos Hermanas → Sevilla · línea 242')
-        .bindTooltip('Ida: Dos Hermanas → Sevilla'),
-      L.polyline(recorridoVuelta.map(parada => [parada.lat, parada.lng]), {
-        color: '#f59e0b',
-        weight: 5,
-        opacity: 0.9,
-        dashArray: '8 8'
-      })
-        .bindPopup('Vuelta: Sevilla → Dos Hermanas · línea 242')
-        .bindTooltip('Vuelta: Sevilla → Dos Hermanas')
-    ]).addTo(map);
+        console.log('Paradas recibidas:', paradas.length);
 
-    map.fitBounds(L.featureGroup([markerGroup, routeGroup]).getBounds().pad(0.1));
+        // Crear un mapa para localizar cada parada por su código CTMAS.
+        const paradasPorCodigo = new Map(
+          paradas.map(parada => [
+            String(parada.codigoCtmas),
+            parada
+          ])
+        );
+
+        // Obtener las paradas de cada recorrido en orden.
+        const recorridoIda = codigosIda
+          .map(codigo => paradasPorCodigo.get(String(codigo)))
+          .filter(Boolean);
+
+        const recorridoVuelta = codigosVuelta
+          .map(codigo => paradasPorCodigo.get(String(codigo)))
+          .filter(Boolean);
+
+        // Registrar los sentidos de cada parada.
+        const sentidos = new Map();
+
+        codigosIda.forEach(codigo => {
+          const clave = String(codigo);
+
+          if (!sentidos.has(clave)) {
+            sentidos.set(clave, []);
+          }
+
+          sentidos.get(clave).push('Ida');
+        });
+
+        codigosVuelta.forEach(codigo => {
+          const clave = String(codigo);
+
+          if (!sentidos.has(clave)) {
+            sentidos.set(clave, []);
+          }
+
+          sentidos.get(clave).push('Vuelta');
+        });
+
+        // Dibujar el recorrido de ida.
+        const puntosIda = recorridoIda.map(parada => [
+          Number(parada.latitud),
+          Number(parada.longitud)
+        ]);
+
+        L.polyline(puntosIda, {
+          color: 'blue',
+          weight: 4
+        }).addTo(map);
+
+        // Dibujar el recorrido de vuelta.
+        const puntosVuelta = recorridoVuelta.map(parada => [
+          Number(parada.latitud),
+          Number(parada.longitud)
+        ]);
+
+        L.polyline(puntosVuelta, {
+          color: 'orange',
+          weight: 4,
+          dashArray: '8, 8'
+        }).addTo(map);
+
+        // Crear los marcadores.
+        const marcadores = new Map();
+
+        const codigosUnicos = new Set([
+          ...codigosIda,
+          ...codigosVuelta
+        ]);
+
+        codigosUnicos.forEach(codigo => {
+          const clave = String(codigo);
+          const parada = paradasPorCodigo.get(clave);
+
+          if (!parada) {
+            console.warn('Parada no encontrada:', codigo);
+            return;
+          }
+
+          const sentidosParada = sentidos.get(clave) || [];
+          const compartida = sentidosParada.length > 1;
+
+          const color = compartida
+            ? 'purple'
+            : sentidosParada[0] === 'Ida'
+              ? 'blue'
+              : 'orange';
+
+          const marcador = L.circleMarker(
+            [
+              Number(parada.latitud),
+              Number(parada.longitud)
+            ],
+            {
+              radius: 7,
+              color: color,
+              fillColor: color,
+              fillOpacity: 0.9,
+              weight: 2
+            }
+          ).addTo(map);
+
+          // Crear información de la parada.
+          const contenido = document.createElement('div');
+
+          const nombre = document.createElement('strong');
+          nombre.textContent = parada.nombre;
+
+          const identificador = document.createElement('div');
+          identificador.textContent =
+            'ID CTMAS: ' + parada.codigoCtmas;
+
+          const sentido = document.createElement('div');
+          sentido.textContent =
+            'Sentido: ' + sentidosParada.join(' y ');
+
+          contenido.append(
+            nombre,
+            identificador,
+            sentido
+          );
+
+          marcador.bindPopup(contenido);
+
+          marcadores.set(clave, marcador);
+        });
+
+        // Ajustar el mapa para mostrar todas las paradas.
+        const grupo = L.featureGroup(
+          Array.from(marcadores.values())
+        );
+
+        if (grupo.getLayers().length > 0) {
+          map.fitBounds(
+            grupo.getBounds(),
+            { padding: [25, 25] }
+          );
+        }
+
+        // Comprobar si se ha seleccionado una parada desde stops.html.
+        const codigoSeleccionado =
+          new URLSearchParams(window.location.search)
+            .get('parada');
+
+        if (codigoSeleccionado) {
+          const marcadorSeleccionado =
+            marcadores.get(codigoSeleccionado);
+
+          if (marcadorSeleccionado) {
+            map.setView(
+              marcadorSeleccionado.getLatLng(),
+              17
+            );
+
+            marcadorSeleccionado.setStyle({
+              radius: 11,
+              weight: 4
+            });
+
+            marcadorSeleccionado.openPopup();
+
+          } else {
+            console.warn(
+              'No se encontró la parada seleccionada:',
+              codigoSeleccionado
+            );
+          }
+        }
+
+      } catch (error) {
+        console.error('Error al cargar el mapa:', error);
+
+        document.getElementById('map').textContent =
+          'No se pudieron cargar las paradas. Comprueba que el backend está funcionando.';
+      }
+    }
+
+    // Iniciar la carga del mapa.
+    cargarMapa();
   </script>
+
+
 </body>
 </html>

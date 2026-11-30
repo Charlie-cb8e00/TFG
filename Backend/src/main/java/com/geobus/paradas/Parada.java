@@ -9,10 +9,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "parada")
@@ -21,7 +17,7 @@ public class Parada {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    private Long id;
+    private Integer id;
 
     @Column(name = "codigo_ctmas", unique = true)
     private Integer codigoCtmas;
@@ -38,14 +34,13 @@ public class Parada {
     public Parada() {
     }
 
-    public Parada(String nombre, BigDecimal latitud, BigDecimal longitud, Long lineaId) {
+    public Parada(String nombre, BigDecimal latitud, BigDecimal longitud) {
         this.nombre = nombre;
         this.latitud = latitud;
         this.longitud = longitud;
-        this.lineaId = lineaId;
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 
