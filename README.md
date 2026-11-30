@@ -84,6 +84,8 @@ la contraseña y coincidencia de las dos contraseñas. Los formularios llaman a
 contraseña con bcrypt y mantiene la sesión en una cookie HttpOnly. Al volver a
 esta página se comprueba la sesión con `GET /api/auth/me`, y el botón «Cerrar
 sesión» llama a `POST /api/auth/logout`.
+Las páginas comprueban `GET /api/auth/me` y ocultan el enlace «Iniciar sesión»
+mientras haya una sesión activa.
 
 Para que las cookies de sesión funcionen, sirve el frontend en `localhost` o
 `127.0.0.1` usando el puerto 5500 o 8000; abrir la página directamente como
