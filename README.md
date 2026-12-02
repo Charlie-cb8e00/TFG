@@ -80,6 +80,7 @@ El enlace «Iniciar sesión» de la parte superior derecha de las páginas abre 
 pantalla. Sus dos formularios se alternan entre inicio de sesión y registro. El
 registro comprueba campos obligatorios, formato del correo, longitud mínima de
 la contraseña y coincidencia de las dos contraseñas. Los formularios llaman a
+<<<<<<< Updated upstream
 `POST /api/auth/register` y `POST /api/auth/login`; el backend guarda la
 contraseña con bcrypt y mantiene la sesión en una cookie HttpOnly. Al volver a
 esta página se comprueba la sesión con `GET /api/auth/me`, y el botón «Cerrar
@@ -90,6 +91,12 @@ mientras haya una sesión activa.
 Para que las cookies de sesión funcionen, sirve el frontend en `localhost` o
 `127.0.0.1` usando el puerto 5500 o 8000; abrir la página directamente como
 `file://` no permite esta conexión de forma fiable.
+=======
+`POST /api/auth/login` y `POST /api/auth/registro`. Las contraseñas se guardan
+con BCrypt; el endpoint solo devuelve el ID, nombre y correo, nunca el hash.
+El registro rechaza correos ya existentes y el inicio de sesión devuelve un
+error genérico si el correo o la contraseña no coinciden.
+>>>>>>> Stashed changes
 
 ### Mapa: `Frontend/HTML/map.html`
 
@@ -394,6 +401,12 @@ $env:DB_PASSWORD = "<contraseña local>"
 La configuración actual espera que la base de datos ya exista. El repositorio
 no incluye un `schema.sql` ni una migración que la cree.
 
+Para probar la autenticación con las cuentas de [Usuarios.sql](Backend/Datos/Usuarios.sql),
+ejecuta primero ese script en la base de datos `GeoBus`. Todas las cuentas de
+prueba usan `GeoBus123!`. El frontend llama al backend en
+`http://localhost:8080`; si se ejecuta en otro host, actualiza la URL de API en
+`Frontend/JavaScript/script.js`.
+
 ## Límites y estado actual
 
 - Las páginas del frontend son una maqueta independiente: no hacen peticiones a
@@ -407,11 +420,6 @@ no incluye un `schema.sql` ni una migración que la cree.
   servicio de direcciones ni calcula calles reales.
 - `spring.jpa.hibernate.ddl-auto=none` requiere un esquema de PostgreSQL creado
   por separado; no hay `schema.sql` en los recursos actuales.
-- `Parada.java` tiene un getter `getCodigo()` que devuelve `codigo`, pero la
-  entidad no declara ese campo. Hay que resolver esa inconsistencia antes de
-  poder compilar el backend.
-- `ParadaRepository` declara `Integer` como tipo de ID mientras `Parada` declara
-  el ID como `Long`; ambos tipos deberían coincidir para un uso correcto de JPA.
 - El importador GTFS está deshabilitado. Además, escribe en tablas como
   `paradas` y `lineas`, mientras algunas entidades están mapeadas a `parada` y
   `linea`; hay que armonizar el esquema antes de habilitarlo.

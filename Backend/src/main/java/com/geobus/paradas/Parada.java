@@ -38,7 +38,7 @@ public class Parada {
     public Parada() {
     }
 
-    public Parada(String nombre, BigDecimal latitud, BigDecimal longitud, Long lineaId) {
+    public Parada(String nombre, BigDecimal latitud, BigDecimal longitud) {
         this.nombre = nombre;
         this.latitud = latitud;
         this.longitud = longitud;

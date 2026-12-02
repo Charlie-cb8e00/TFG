@@ -220,6 +220,7 @@ function activarAutenticacion() {
   const botonCerrarSesion = document.getElementById('botonCerrarSesion');
   const contrasena = document.getElementById('contrasenaRegistro');
   const confirmarContrasena = document.getElementById('confirmarContrasena');
+<<<<<<< Updated upstream
   const apiBase = window.GEOBUS_API_BASE_URL
     || (window.location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8080' : 'http://localhost:8080');
 
@@ -256,6 +257,9 @@ function activarAutenticacion() {
     botonInicio.setAttribute('aria-pressed', 'false');
     botonRegistro.setAttribute('aria-pressed', 'false');
   }
+=======
+  const apiAuth = 'http://localhost:8080/api/auth';
+>>>>>>> Stashed changes
 
   function mostrarFormulario(registroActivo) {
     formularioInicio.hidden = registroActivo;
@@ -283,6 +287,7 @@ function activarAutenticacion() {
 
   formularioInicio.addEventListener('submit', async function (event) {
     event.preventDefault();
+<<<<<<< Updated upstream
     const boton = formularioInicio.querySelector('[type="submit"]');
     boton.disabled = true;
     try {
@@ -299,10 +304,14 @@ function activarAutenticacion() {
     } finally {
       boton.disabled = false;
     }
+=======
+    await enviarAutenticacion(formularioInicio, `${apiAuth}/login`, 'login', aviso);
+>>>>>>> Stashed changes
   });
 
   formularioRegistro.addEventListener('submit', async function (event) {
     event.preventDefault();
+<<<<<<< Updated upstream
     validarContrasenas();
     if (!formularioRegistro.reportValidity()) return;
 
@@ -349,4 +358,52 @@ function activarAutenticacion() {
         mostrarAviso('No se pudo conectar con el backend. Comprueba que está iniciado y vuelve a intentarlo.');
       }
     });
+=======
+    await enviarAutenticacion(formularioRegistro, `${apiAuth}/registro`, 'registro', aviso);
+  });
+}
+
+async function enviarAutenticacion(formulario, url, tipo, aviso) {
+  const boton = formulario.querySelector('button[type="submit"]');
+  boton.disabled = true;
+  aviso.hidden = false;
+  aviso.textContent = tipo === 'login' ? 'Iniciando sesión...' : 'Creando cuenta...';
+
+  const datos = Object.fromEntries(new FormData(formulario).entries());
+  try {
+    const respuesta = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos)
+    });
+
+    if (!respuesta.ok) {
+      if (respuesta.status === 401) {
+        aviso.textContent = 'Correo o contraseña incorrectos.';
+      } else if (respuesta.status === 409) {
+        aviso.textContent = 'Ya existe una cuenta con ese correo.';
+      } else if (respuesta.status === 400) {
+        aviso.textContent = 'Revisa los datos introducidos e inténtalo de nuevo.';
+      } else {
+        aviso.textContent = 'No se pudo completar la operación. Inténtalo de nuevo más tarde.';
+      }
+      return;
+    }
+
+    const usuario = await respuesta.json();
+    if (tipo === 'registro') {
+      formulario.reset();
+      document.getElementById('correoInicio').value = usuario.correo;
+      document.getElementById('tabIniciarSesion').click();
+      aviso.textContent = `Cuenta creada para ${usuario.nombre}. Ya puedes iniciar sesión.`;
+      aviso.hidden = false;
+    } else {
+      aviso.textContent = `Inicio de sesión correcto. Bienvenido/a, ${usuario.nombre}.`;
+    }
+  } catch (error) {
+    aviso.textContent = 'No se pudo conectar con el servidor. Comprueba que el backend esté en ejecución.';
+  } finally {
+    boton.disabled = false;
+  }
+>>>>>>> Stashed changes
 }
