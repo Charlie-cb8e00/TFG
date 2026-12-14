@@ -2,31 +2,65 @@ function irA(event, url) {
   window.location.href = url;
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-  actualizarBotonInicioSesion();
+const apiBase = window.GEOBUS_API_BASE_URL
+  || (window.location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8080' : 'http://localhost:8080');
+
+document.addEventListener('DOMContentLoaded', async function () {
+  if (window.location.pathname.endsWith('/auth.html')) {
+    activarAutenticacion();
+    return;
+  }
+
+  try {
+    await solicitarApi('/api/auth/me', { method: 'GET' });
+  } catch (error) {
+    window.location.replace('auth.html');
+    return;
+  }
+
+  document.documentElement.classList.remove('auth-pending');
+  window.dispatchEvent(new Event('geobus:sesion-validada'));
+  activarCierreSesion();
   activarAlarmas();
   activarMonedero();
-  activarAutenticacion();
 });
 
-function actualizarBotonInicioSesion() {
-  const botonInicioSesion = document.querySelector('.topbar__auth[href="auth.html"]');
-  if (!botonInicioSesion) return;
+async function solicitarApi(ruta, opciones) {
+  const respuesta = await fetch(apiBase + ruta, {
+    ...opciones,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(opciones && opciones.headers)
+    }
+  });
+  const datos = respuesta.status === 204 ? null : await respuesta.json().catch(function () { return null; });
+  if (!respuesta.ok) {
+    const mensaje = datos && (datos.message || datos.detail);
+    const error = new Error(mensaje || 'No se pudo completar la solicitud.');
+    error.status = respuesta.status;
+    throw error;
+  }
+  return datos;
+}
 
-  const apiBase = window.GEOBUS_API_BASE_URL
-    || (window.location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8080' : 'http://localhost:8080');
+function activarCierreSesion() {
+  const botonCerrarSesion = document.getElementById('botonCerrarSesion');
+  if (!botonCerrarSesion) return;
 
-  fetch(apiBase + '/api/auth/me', { credentials: 'include' })
-    .then(function (respuesta) {
-      if (respuesta.ok) {
-        botonInicioSesion.hidden = true;
-      } else if (respuesta.status !== 401) {
-        console.error('No se pudo comprobar la sesión:', respuesta.status);
-      }
-    })
-    .catch(function (error) {
-      console.error('No se pudo comprobar la sesión:', error);
-    });
+  botonCerrarSesion.hidden = false;
+  botonCerrarSesion.addEventListener('click', async function () {
+    botonCerrarSesion.disabled = true;
+    try {
+      await solicitarApi('/api/auth/logout', { method: 'POST' });
+      window.location.replace('auth.html');
+    } catch (error) {
+      console.error('No se pudo cerrar la sesión:', error);
+      window.alert(error.message || 'No se pudo cerrar la sesión.');
+    } finally {
+      botonCerrarSesion.disabled = false;
+    }
+  });
 }
 
 function activarAlarmas() {
@@ -217,49 +251,13 @@ function activarAutenticacion() {
   const botonRegistro = document.getElementById('tabRegistro');
   const pestanas = document.querySelector('.auth-tabs');
   const aviso = document.getElementById('authNotice');
-  const botonCerrarSesion = document.getElementById('botonCerrarSesion');
   const contrasena = document.getElementById('contrasenaRegistro');
   const confirmarContrasena = document.getElementById('confirmarContrasena');
-<<<<<<< Updated upstream
-  const apiBase = window.GEOBUS_API_BASE_URL
-    || (window.location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8080' : 'http://localhost:8080');
 
   function mostrarAviso(mensaje) {
     aviso.textContent = mensaje;
     aviso.hidden = false;
   }
-
-  async function solicitarApi(ruta, opciones) {
-    const respuesta = await fetch(apiBase + ruta, {
-      ...opciones,
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(opciones && opciones.headers)
-      }
-    });
-    const datos = respuesta.status === 204 ? null : await respuesta.json().catch(function () { return null; });
-    if (!respuesta.ok) {
-      const mensaje = datos && (datos.message || datos.detail);
-      const error = new Error(mensaje || 'No se pudo completar la solicitud.');
-      error.status = respuesta.status;
-      throw error;
-    }
-    return datos;
-  }
-
-  function mostrarSesion(usuario) {
-    mostrarAviso('Sesión iniciada como ' + usuario.nombre + ' (' + usuario.correo + ').');
-    botonCerrarSesion.hidden = false;
-    formularioInicio.hidden = true;
-    formularioRegistro.hidden = true;
-    pestanas.hidden = true;
-    botonInicio.setAttribute('aria-pressed', 'false');
-    botonRegistro.setAttribute('aria-pressed', 'false');
-  }
-=======
-  const apiAuth = 'http://localhost:8080/api/auth';
->>>>>>> Stashed changes
 
   function mostrarFormulario(registroActivo) {
     formularioInicio.hidden = registroActivo;
@@ -287,38 +285,33 @@ function activarAutenticacion() {
 
   formularioInicio.addEventListener('submit', async function (event) {
     event.preventDefault();
-<<<<<<< Updated upstream
     const boton = formularioInicio.querySelector('[type="submit"]');
     boton.disabled = true;
     try {
-      const usuario = await solicitarApi('/api/auth/login', {
+      await solicitarApi('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({
           correo: document.getElementById('correoInicio').value,
           contrasena: document.getElementById('contrasenaInicio').value
         })
       });
-      mostrarSesion(usuario);
+      window.location.replace('index.html');
     } catch (error) {
       mostrarAviso(error.message || 'No se pudo conectar con el servidor.');
     } finally {
       boton.disabled = false;
     }
-=======
-    await enviarAutenticacion(formularioInicio, `${apiAuth}/login`, 'login', aviso);
->>>>>>> Stashed changes
   });
 
   formularioRegistro.addEventListener('submit', async function (event) {
     event.preventDefault();
-<<<<<<< Updated upstream
     validarContrasenas();
     if (!formularioRegistro.reportValidity()) return;
 
     const boton = formularioRegistro.querySelector('[type="submit"]');
     boton.disabled = true;
     try {
-      const usuario = await solicitarApi('/api/auth/register', {
+      await solicitarApi('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify({
           nombre: document.getElementById('nombreRegistro').value,
@@ -326,7 +319,7 @@ function activarAutenticacion() {
           contrasena: contrasena.value
         })
       });
-      mostrarSesion(usuario);
+      window.location.replace('index.html');
     } catch (error) {
       mostrarAviso(error.message || 'No se pudo conectar con el servidor.');
     } finally {
@@ -334,76 +327,14 @@ function activarAutenticacion() {
     }
   });
 
-  botonCerrarSesion.addEventListener('click', async function () {
-    botonCerrarSesion.disabled = true;
-    try {
-      await solicitarApi('/api/auth/logout', { method: 'POST' });
-      botonCerrarSesion.hidden = true;
-      mostrarFormulario(false);
-      formularioInicio.reset();
-      formularioRegistro.reset();
-      mostrarAviso('Has cerrado sesión.');
-    } catch (error) {
-      mostrarAviso(error.message || 'No se pudo cerrar la sesión.');
-    } finally {
-      botonCerrarSesion.disabled = false;
-    }
-  });
-
   solicitarApi('/api/auth/me', { method: 'GET' })
-    .then(mostrarSesion)
+    .then(function () {
+      window.location.replace('index.html');
+    })
     .catch(function (error) {
-      botonCerrarSesion.hidden = true;
+      document.documentElement.classList.remove('auth-pending');
       if (error.status !== 401) {
         mostrarAviso('No se pudo conectar con el backend. Comprueba que está iniciado y vuelve a intentarlo.');
       }
     });
-=======
-    await enviarAutenticacion(formularioRegistro, `${apiAuth}/registro`, 'registro', aviso);
-  });
-}
-
-async function enviarAutenticacion(formulario, url, tipo, aviso) {
-  const boton = formulario.querySelector('button[type="submit"]');
-  boton.disabled = true;
-  aviso.hidden = false;
-  aviso.textContent = tipo === 'login' ? 'Iniciando sesión...' : 'Creando cuenta...';
-
-  const datos = Object.fromEntries(new FormData(formulario).entries());
-  try {
-    const respuesta = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(datos)
-    });
-
-    if (!respuesta.ok) {
-      if (respuesta.status === 401) {
-        aviso.textContent = 'Correo o contraseña incorrectos.';
-      } else if (respuesta.status === 409) {
-        aviso.textContent = 'Ya existe una cuenta con ese correo.';
-      } else if (respuesta.status === 400) {
-        aviso.textContent = 'Revisa los datos introducidos e inténtalo de nuevo.';
-      } else {
-        aviso.textContent = 'No se pudo completar la operación. Inténtalo de nuevo más tarde.';
-      }
-      return;
-    }
-
-    const usuario = await respuesta.json();
-    if (tipo === 'registro') {
-      formulario.reset();
-      document.getElementById('correoInicio').value = usuario.correo;
-      document.getElementById('tabIniciarSesion').click();
-      aviso.textContent = `Cuenta creada para ${usuario.nombre}. Ya puedes iniciar sesión.`;
-      aviso.hidden = false;
-    } else {
-      aviso.textContent = `Inicio de sesión correcto. Bienvenido/a, ${usuario.nombre}.`;
-    }
-  } catch (error) {
-    aviso.textContent = 'No se pudo conectar con el servidor. Comprueba que el backend esté en ejecución.';
-  } finally {
-    boton.disabled = false;
-  }
->>>>>>> Stashed changes
 }

@@ -193,7 +193,7 @@
     programarAlarmas: programarAlarmas
   };
 
-  document.addEventListener('DOMContentLoaded', async function () {
+  window.addEventListener('geobus:sesion-validada', async function () {
     actualizarBoton();
 
     if ('serviceWorker' in navigator) {

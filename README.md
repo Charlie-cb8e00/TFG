@@ -76,27 +76,23 @@ preferencia de usuario.
 
 ### Acceso: `Frontend/HTML/auth.html`
 
-El enlace «Iniciar sesión» de la parte superior derecha de las páginas abre esta
-pantalla. Sus dos formularios se alternan entre inicio de sesión y registro. El
-registro comprueba campos obligatorios, formato del correo, longitud mínima de
-la contraseña y coincidencia de las dos contraseñas. Los formularios llaman a
-<<<<<<< Updated upstream
+Esta pantalla permite iniciar sesión o registrarse. El registro comprueba los
+campos obligatorios, el formato del correo, la longitud mínima de la contraseña
+y que ambas contraseñas coincidan. Los formularios llaman a
 `POST /api/auth/register` y `POST /api/auth/login`; el backend guarda la
-contraseña con bcrypt y mantiene la sesión en una cookie HttpOnly. Al volver a
-esta página se comprueba la sesión con `GET /api/auth/me`, y el botón «Cerrar
-sesión» llama a `POST /api/auth/logout`.
-Las páginas comprueban `GET /api/auth/me` y ocultan el enlace «Iniciar sesión»
-mientras haya una sesión activa.
+contraseña con bcrypt en la tabla `usuario` y mantiene la sesión en una cookie
+HttpOnly.
+
+Las páginas privadas (`index.html`, `map.html`, `stops.html`, `wallet.html` y
+`alarms.html`) validan la sesión con `GET /api/auth/me` antes de mostrar su
+contenido. Si no hay sesión, redirigen a esta pantalla. Tras iniciar sesión o
+registrarse se abre `index.html`; si ya existe una sesión, entrar en `auth.html`
+también redirige a la aplicación. La opción «Cerrar sesión» de la barra superior
+llama a `POST /api/auth/logout`.
 
 Para que las cookies de sesión funcionen, sirve el frontend en `localhost` o
 `127.0.0.1` usando el puerto 5500 o 8000; abrir la página directamente como
 `file://` no permite esta conexión de forma fiable.
-=======
-`POST /api/auth/login` y `POST /api/auth/registro`. Las contraseñas se guardan
-con BCrypt; el endpoint solo devuelve el ID, nombre y correo, nunca el hash.
-El registro rechaza correos ya existentes y el inicio de sesión devuelve un
-error genérico si el correo o la contraseña no coinciden.
->>>>>>> Stashed changes
 
 ### Mapa: `Frontend/HTML/map.html`
 

@@ -10,6 +10,10 @@ body {
   color: var(--geobus-ink);
 }
 
+html.auth-pending body {
+  visibility: hidden;
+}
+
 .app {
   position: relative;
   width: 100%;
@@ -41,8 +45,11 @@ body {
   padding: 5px 9px;
   border: 1px solid rgba(32, 32, 32, 0.35);
   border-radius: 999px;
+  background: transparent;
   color: #202020;
+  cursor: pointer;
   font-size: 0.72rem;
+  font-family: inherit;
   font-weight: 700;
   white-space: nowrap;
 }
