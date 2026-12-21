@@ -22,8 +22,6 @@ import jakarta.validation.Valid;
 @Validated
 public class AuthController {
 
-    private static final String SESSION_USER_ID = "geobus.userId";
-
     private final AuthService authService;
 
     public AuthController(AuthService authService) {
@@ -63,11 +61,12 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<?> usuarioActual(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
-        if (session == null || !(session.getAttribute(SESSION_USER_ID) instanceof Long userId)) {
+        var userId = AuthSession.userId(request);
+        if (session == null || userId.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "No hay una sesión activa."));
         }
 
-        var usuario = authService.buscarPorId(userId);
+        var usuario = authService.buscarPorId(userId.get());
         if (usuario.isEmpty()) {
             session.invalidate();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -92,7 +91,7 @@ public class AuthController {
         } else {
             request.changeSessionId();
         }
-        session.setAttribute(SESSION_USER_ID, usuario.getId());
+        AuthSession.setUserId(session, usuario.getId());
     }
 
     private UsuarioRespuesta respuesta(Usuario usuario) {

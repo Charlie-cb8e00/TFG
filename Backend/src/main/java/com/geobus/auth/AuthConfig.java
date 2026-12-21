@@ -27,5 +27,12 @@ public class AuthConfig implements WebMvcConfigurer {
                 .allowedHeaders("Content-Type")
                 .allowCredentials(true)
                 .maxAge(3600);
+
+        registry.addMapping("/api/avisos/**")
+                .allowedOrigins(allowedOrigins)
+                .allowedMethods("GET", "POST", "PUT", "DELETE")
+                .allowedHeaders("Content-Type")
+                .allowCredentials(true)
+                .maxAge(3600);
     }
 }

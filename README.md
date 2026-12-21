@@ -139,8 +139,9 @@ formulario para añadir otra. El mismo modal se reutiliza para editar una alarma
 Los campos de hora, nombre y parada son obligatorios en el formulario. La
 eliminación solicita confirmación en un segundo modal.
 
-Las alarmas creadas, editadas o eliminadas solo cambian la página actual; no se
-guardan en almacenamiento local ni en el backend.
+Las alarmas creadas, editadas o eliminadas se guardan en `localStorage` del
+navegador. El backend expone una API para alarmas, pero esta pantalla todavía no
+está conectada a ella.
 
 #### Notificaciones push
 
@@ -301,6 +302,21 @@ importación GTFS.
 La API solo es utilizable si la aplicación compila, PostgreSQL está accesible y
 la tabla esperada existe.
 
+### API de alarmas
+
+`avisos/AvisoController.java` expone `GET` y `POST /api/avisos`, además de
+`PUT` y `DELETE /api/avisos/{id}`. Todas las operaciones requieren una sesión
+iniciada. El backend obtiene el propietario del atributo `geobus.userId` de la
+sesión; las solicitudes no reciben un `usuarioId`. Las consultas y cambios se
+limitan a alarmas de ese usuario, y las alarmas ajenas o inexistentes responden
+con `404`.
+
+El cuerpo de creación y edición tiene la forma
+`{"nombre":"Casa","hora":"07:30","paradaId":5}`. La API comprueba que la parada
+exista. La respuesta no expone el ID del usuario. La configuración CORS admite
+cookies de sesión desde los orígenes permitidos en
+`geobus.cors.allowed-origins`.
+
 ### Entidades JPA
 
 Las clases anotadas con `@Entity` representan tablas. La mayoría usa un
@@ -310,9 +326,9 @@ otras entidades suelen guardarse como `Long`; no se definen asociaciones JPA
 `@ManyToOne` entre esas tablas.
 
 - `autobuses/Autobus.java`: ID generado y nombre obligatorio del autobús.
-- `avisos/Aviso.java`: nombre y tiempo de aviso, además de los IDs de usuario y
-  parada. El tiempo está limitado a 1–120 y hay una restricción única para la
-  combinación usuario, parada y tiempo.
+- `avisos/Aviso.java`: nombre y hora diaria (`LocalTime`), además de los IDs de
+  usuario y parada. Hay una restricción única para la combinación usuario,
+  parada y hora.
 - `lineas/Linea.java`: ID generado y nombre obligatorio de la línea.
 - `lineas_autobuses/LineaAutobus.java`: relación entre una línea y un autobús,
   identificada con una clave compuesta.

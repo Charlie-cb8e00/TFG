@@ -83,12 +83,13 @@ CREATE TABLE monedero (
 -- 9. AVISO
 CREATE TABLE aviso (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nombre VARCHAR(150),
-    tiempo INTEGER,
+    nombre VARCHAR(150) NOT NULL,
+    hora TIME NOT NULL,
     usuario_id INTEGER NOT NULL,
     parada_id INTEGER NOT NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
-    FOREIGN KEY (parada_id) REFERENCES parada(id)
+    FOREIGN KEY (parada_id) REFERENCES parada(id),
+    CONSTRAINT uq_aviso_usuario_parada_hora UNIQUE (usuario_id, parada_id, hora)
 );
 
 CREATE TABLE push_subscription (
