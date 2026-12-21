@@ -64,16 +64,16 @@
         <form id="formAlarma">
           <div class="modal-body">
             <div class="mb-3">
-              <label for="inputTiempoAlarma" class="form-label">Tiempo</label>
-              <input type="text" class="form-control" id="inputTiempoAlarma" placeholder="Ej: 04:50" required>
+              <label for="inputTiempoAlarma" class="form-label">Tiempo (minutos, 1-120)</label>
+              <input type="number" class="form-control" id="inputTiempoAlarma" min="1" max="120" placeholder="Ej: 10" required>
             </div>
             <div class="mb-3">
               <label for="inputNombreAlarma" class="form-label">Nombre de la alarma</label>
               <input type="text" class="form-control" id="inputNombreAlarma" placeholder="Escribe el nombre" required>
             </div>
             <div class="mb-3">
-              <label for="inputParadaAlarma" class="form-label">Parada a seguir</label>
-              <input type="text" class="form-control" id="inputParadaAlarma" placeholder="Escribe la parada" required>
+              <label for="inputParadaAlarma" class="form-label">ID de parada</label>
+              <input type="number" class="form-control" id="inputParadaAlarma" min="1" placeholder="Ej: 1" required>
             </div>
           </div>
           <div class="modal-footer">

@@ -362,3 +362,25 @@ body {
   }
 }
 
+.stop__fav {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.stop__fav:hover,
+.stop__fav[aria-pressed="true"] {
+  color: #f5bc19;
+}
+
+.stop__fav:focus-visible {
+  outline: 2px solid var(--geobus-blue-light);
+  outline-offset: 2px;
+}

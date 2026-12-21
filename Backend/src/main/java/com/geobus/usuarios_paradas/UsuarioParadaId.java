@@ -1,10 +1,10 @@
 package com.geobus.usuarios_paradas;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-
 import java.io.Serializable;
 import java.util.Objects;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class UsuarioParadaId implements Serializable {
@@ -12,24 +12,24 @@ public class UsuarioParadaId implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Column(name = "usuario_id")
-    private Long usuarioId;
+    private Integer usuarioId;
 
     @Column(name = "parada_id")
-    private Long paradaId;
+    private Integer paradaId;
 
     protected UsuarioParadaId() {
     }
 
-    public UsuarioParadaId(Long usuarioId, Long paradaId) {
+    public UsuarioParadaId(Integer usuarioId, Integer paradaId) {
         this.usuarioId = usuarioId;
         this.paradaId = paradaId;
     }
 
-    public Long getUsuarioId() {
+    public Integer getUsuarioId() {
         return usuarioId;
     }
 
-    public Long getParadaId() {
+    public Integer getParadaId() {
         return paradaId;
     }
 

@@ -75,12 +75,17 @@
         <form id="formTarjeta">
           <div class="modal-body">
             <div class="mb-3">
-              <label for="inputNombreTarjeta" class="form-label">Nombre</label>
-              <input type="text" class="form-control" id="inputNombreTarjeta" placeholder="Ej: BonoBus" required>
+              <label for="inputTipoTarjeta" class="form-label">Tipo de tarjeta</label>
+              <select class="form-select" id="inputTipoTarjeta" required>
+                <option value="transporte">Transporte</option>
+                <option value="estudiante">Estudiante</option>
+                <option value="bancaria">Bancaria</option>
+                <option value="credito">Crédito</option>
+              </select>
             </div>
             <div>
-              <label for="inputDetalleTarjeta" class="form-label">Descripción</label>
-              <input type="text" class="form-control" id="inputDetalleTarjeta" placeholder="Ej: Bono mensual" required>
+              <label for="inputSaldoTarjeta" class="form-label">Saldo inicial (€)</label>
+              <input type="number" class="form-control" id="inputSaldoTarjeta" min="0" step="0.01" value="0.00" required>
             </div>
           </div>
           <div class="modal-footer">

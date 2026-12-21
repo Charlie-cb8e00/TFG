@@ -18,7 +18,7 @@ public class UsuarioParada {
     protected UsuarioParada() {
     }
 
-    public UsuarioParada(Long usuarioId, Long paradaId, boolean favorito) {
+    public UsuarioParada(Integer usuarioId, Integer paradaId, boolean favorito) {
         this.id = new UsuarioParadaId(usuarioId, paradaId);
         this.favorito = favorito;
     }
@@ -29,5 +29,9 @@ public class UsuarioParada {
 
     public boolean isFavorito() {
         return favorito;
+    }
+
+    public void setFavorito(boolean favorito) {
+        this.favorito = favorito;
     }
 }
